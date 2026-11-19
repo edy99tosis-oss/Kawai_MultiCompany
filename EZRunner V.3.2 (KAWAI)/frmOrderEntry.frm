@@ -206,7 +206,7 @@ Begin VB.Form frmOrderEntry
          Strikethrough   =   0   'False
       EndProperty
       CustomFormat    =   "dd MMM yyyy"
-      Format          =   131399683
+      Format          =   131072003
       CurrentDate     =   39777
    End
    Begin VB.TextBox txtremarks 
@@ -846,7 +846,7 @@ Begin VB.Form frmOrderEntry
             Strikethrough   =   0   'False
          EndProperty
          CustomFormat    =   "dd MMM yyyy"
-         Format          =   131399683
+         Format          =   131072003
          CurrentDate     =   37798
       End
       Begin MSComCtl2.DTPicker deliverydate2 
@@ -877,7 +877,7 @@ Begin VB.Form frmOrderEntry
             Strikethrough   =   0   'False
          EndProperty
          CustomFormat    =   "dd MMM yyyy"
-         Format          =   131399683
+         Format          =   131072003
          CurrentDate     =   37798
       End
       Begin VB.Label Label3 
@@ -1072,7 +1072,7 @@ Begin VB.Form frmOrderEntry
          Strikethrough   =   0   'False
       EndProperty
       CustomFormat    =   "dd MMM yyyy"
-      Format          =   131399683
+      Format          =   131072003
       CurrentDate     =   37798
    End
    Begin MSComCtl2.DTPicker deltime 
@@ -1094,7 +1094,7 @@ Begin VB.Form frmOrderEntry
          Strikethrough   =   0   'False
       EndProperty
       CustomFormat    =   "HH:mm "
-      Format          =   131399683
+      Format          =   131072003
       UpDown          =   -1  'True
       CurrentDate     =   37798
    End
@@ -1134,7 +1134,7 @@ Begin VB.Form frmOrderEntry
          Strikethrough   =   0   'False
       EndProperty
       CustomFormat    =   "dd MMM yyyy"
-      Format          =   131399683
+      Format          =   131072003
       CurrentDate     =   37798
    End
    Begin VB.TextBox txtBCType 
@@ -1974,6 +1974,8 @@ Dim bteColCurrStock As Byte
 Dim bteColStatusEdit As Byte 'added 23/082016 by do
 
 Dim bteHakPrice As Byte
+Dim vFactoryCode As String
+
 'Dim CalculateCls  As Byte
 
 Sub Header()
@@ -2864,6 +2866,8 @@ Private Sub Form_Load()
     Kosong
     combo1.ListIndex = 1
     
+    vFactoryCode = uf_GetCompany()
+
     up_FillCboDelivery
     
 End Sub
@@ -3568,7 +3572,7 @@ Private Sub Command1_Click(Index As Integer)
                 RS("po_no") = Trim(Replace(RS("po_no"), "(RE)", ""))
             End If
             RS("Delivery_Cls") = Trim(cboDeliveryCls.Text)
-            
+            RS("Company_Code") = vFactoryCode
             RS.update
             
             If cboPONo.ListIndex >= 0 Then
@@ -4033,6 +4037,7 @@ Private Sub Command1_Click(Index As Integer)
                 RS("BC_Date") = dtpBCDate.Value
                 RS("BC_No") = txtBCNo.Text
                 RS("Delivery_Cls") = cboDeliveryCls.Text
+                RS("Company_Code") = vFactoryCode
                 RS("last_update") = Now
                 RS("last_user") = userLogin
                 RS.update
@@ -4763,7 +4768,7 @@ Else
 End If
 
 
-strSQL = "exec SP_OrderEntry_Validasi_SerialNo '" & cboPONo.Text & "'," & seqNo & ",'" & Trim(TxtSerialFrom.Text) & "','" & Trim(TxtSerialTo.Text) & "'    "
+strSQL = "exec SP_OrderEntry_Validasi_SerialNo  '" & vFactoryCode & "', '" & cboPONo.Text & "'," & seqNo & ",'" & Trim(TxtSerialFrom.Text) & "','" & Trim(TxtSerialTo.Text) & "'    "
 
 
 Set RsSerial = Db.Execute(strSQL)

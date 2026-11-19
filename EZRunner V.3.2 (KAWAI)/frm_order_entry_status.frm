@@ -849,7 +849,7 @@ Private Sub Grid_BeforeEdit(ByVal Row As Long, ByVal Col As Long, Cancel As Bool
 
             Dim PONO As String
 
-            PONO = Trim(grid.TextMatrix(Row, bteColPO))
+            PONO = Trim(grid.TextMatrix(Row, bteColPONo))
 
             If uf_IsPOAlreadyLoading(PONO) Then
 
