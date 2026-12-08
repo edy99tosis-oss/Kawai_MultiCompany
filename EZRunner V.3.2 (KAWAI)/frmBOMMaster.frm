@@ -498,7 +498,7 @@ Begin VB.Form FrmBOMMaster
          Strikethrough   =   0   'False
       EndProperty
       CustomFormat    =   "dd MMM yyyy"
-      Format          =   141230083
+      Format          =   123928579
       CurrentDate     =   37891
    End
    Begin MSComCtl2.DTPicker dtAkhir1 
@@ -521,7 +521,7 @@ Begin VB.Form FrmBOMMaster
          Strikethrough   =   0   'False
       EndProperty
       CustomFormat    =   "dd MMM yyyy"
-      Format          =   141230083
+      Format          =   123928579
       CurrentDate     =   37799
    End
    Begin VSFlex8Ctl.VSFlexGrid Grid 
@@ -1081,52 +1081,165 @@ nilKosong = True
 nilKosong = False
 End Sub
 
-Sub isiCboItem()
-Dim rscbo As New ADODB.Recordset 'Isi Combo
+'Sub isiCboItem()
+'Dim rscbo As New ADODB.Recordset 'Isi Combo
+'
+'    '******** Isi Combo *********
+'   sql = "select Item_Code as a,MakerItem_Code b,Item_Name c,Unit_Cls " & _
+'           "from Item_Master " & _
+'           "where use_endday >= convert(char(8), getdate(), 112) " & _
+'           "order by Item_Code"
+'    Set rscbo = Db.Execute(sql)
+'
+'    '**** Isi combo Parent dan Item Code
+'    cbo(0).clear
+'    cbo(0).columnCount = 3
+'    cbo(0).TextColumn = 1
+'
+'    cbo(1).clear
+'    cbo(1).columnCount = 4
+'    cbo(1).TextColumn = 1
+'
+'    i = 0
+'    Do While Not (rscbo.EOF)
+'        cbo(0).AddItem ""
+'        cbo(0).List(i, 0) = Trim(rscbo("a"))
+'        cbo(0).List(i, 1) = Trim(rscbo("b"))
+'        cbo(0).List(i, 2) = Trim(rscbo("c"))
+'
+'        cbo(1).AddItem ""
+'        cbo(1).List(i, 0) = Trim(rscbo("a"))
+'        cbo(1).List(i, 1) = Trim(rscbo("b"))
+'        cbo(1).List(i, 2) = Trim(rscbo("c"))
+'        cbo(1).List(i, 3) = Trim("" & rscbo("Unit_Cls"))
+'
+'        i = i + 1
+'        rscbo.MoveNext
+'    Loop
+'    cbo(0).ListWidth = 480
+'    cbo(0).ColumnWidths = "120 pt;120 pt;240 pt"
+'    cbo(0).ListRows = 15
+'
+'    cbo(1).ListWidth = 480
+'    cbo(1).ColumnWidths = "120 pt;120 pt;240 pt;0pt"
+'    cbo(1).ListRows = 15
+'
+'    '************************
+'    Set rscbo = Nothing
+'End Sub
 
-    '******** Isi Combo *********
-   sql = "select Item_Code as a,MakerItem_Code b,Item_Name c,Unit_Cls " & _
-           "from Item_Master " & _
-           "where use_endday >= convert(char(8), getdate(), 112) " & _
-           "order by Item_Code"
+
+Sub isiCboItem()
+
+    Dim rscbo As ADODB.Recordset
+    Dim arrData As Variant
+    Dim i As Long
+    Dim totalData As Long
+
+    On Error GoTo ErrHandler
+
+    Set rscbo = New ADODB.Recordset
+
+    '========================================
+    ' 1. GET DATA
+    '========================================
+    sql = "SELECT Item_Code, MakerItem_Code, Item_Name, Unit_Cls " & _
+          "FROM Item_Master " & _
+          "WHERE use_endday >= CONVERT(CHAR(8), GETDATE(), 112) " & _
+          "ORDER BY Item_Code"
+
     Set rscbo = Db.Execute(sql)
-    
-    '**** Isi combo Parent dan Item Code
+
+    '========================================
+    ' 2. RESET COMBOBOX
+    '========================================
     cbo(0).clear
     cbo(0).columnCount = 3
     cbo(0).TextColumn = 1
-    
+
     cbo(1).clear
     cbo(1).columnCount = 4
     cbo(1).TextColumn = 1
-    
-    i = 0
-    Do While Not (rscbo.EOF)
-        cbo(0).AddItem ""
-        cbo(0).List(i, 0) = Trim(rscbo("a"))
-        cbo(0).List(i, 1) = Trim(rscbo("b"))
-        cbo(0).List(i, 2) = Trim(rscbo("c"))
-        
-        cbo(1).AddItem ""
-        cbo(1).List(i, 0) = Trim(rscbo("a"))
-        cbo(1).List(i, 1) = Trim(rscbo("b"))
-        cbo(1).List(i, 2) = Trim(rscbo("c"))
-        cbo(1).List(i, 3) = Trim(rscbo("Unit_Cls"))
-        
-        i = i + 1
-        rscbo.MoveNext
-    Loop
+
+    '========================================
+    ' 3. GET RECORDSET TO ARRAY
+    '========================================
+    If Not (rscbo.EOF And rscbo.BOF) Then
+
+        arrData = rscbo.GetRows
+
+        totalData = UBound(arrData, 2) + 1
+
+        '========================================
+        ' 4. LOAD DATA TO COMBOBOX
+        '========================================
+        For i = 0 To totalData - 1
+
+            'Combo Parent
+            cbo(0).AddItem ""
+            cbo(0).List(i, 0) = SafeText(arrData(0, i))
+            cbo(0).List(i, 1) = SafeText(arrData(1, i))
+            cbo(0).List(i, 2) = SafeText(arrData(2, i))
+
+            'Combo Item Code
+            cbo(1).AddItem ""
+            cbo(1).List(i, 0) = SafeText(arrData(0, i))
+            cbo(1).List(i, 1) = SafeText(arrData(1, i))
+            cbo(1).List(i, 2) = SafeText(arrData(2, i))
+            cbo(1).List(i, 3) = SafeText(arrData(3, i))
+
+        Next i
+
+    End If
+
+    '========================================
+    ' 5. COMBOBOX SETTINGS
+    '========================================
     cbo(0).ListWidth = 480
     cbo(0).ColumnWidths = "120 pt;120 pt;240 pt"
     cbo(0).ListRows = 15
-    
+
     cbo(1).ListWidth = 480
     cbo(1).ColumnWidths = "120 pt;120 pt;240 pt;0pt"
     cbo(1).ListRows = 15
-    
-    '************************
+
+    '========================================
+    ' 6. CLEANUP
+    '========================================
+    If Not rscbo Is Nothing Then
+        If rscbo.State = adStateOpen Then rscbo.Close
+    End If
+
     Set rscbo = Nothing
+
+    Exit Sub
+
+ErrHandler:
+
+    MsgBox "Error Load Item: " & err.Description, vbExclamation
+
+    If Not rscbo Is Nothing Then
+        If rscbo.State = adStateOpen Then rscbo.Close
+    End If
+
+    Set rscbo = Nothing
+
 End Sub
+
+
+'========================================
+' SAFE CONVERT NULL TO STRING
+'========================================
+Private Function SafeText(ByVal Value As Variant) As String
+
+    If IsNull(Value) Or IsEmpty(Value) Then
+        SafeText = ""
+    Else
+        SafeText = Trim$(CStr(Value))
+    End If
+
+End Function
+
 
 Private Sub cmdBrowser_Click(Index As Integer)
  Me.MousePointer = vbHourglass
@@ -1168,7 +1281,7 @@ Private Sub cbo_Change(Index As Integer)
 If Index = 0 Then Call headerGrid
 If nilKosong = True Then Exit Sub
     lblNm(Index) = ""
-    LblErrMsg = ""
+    lblErrMsg = ""
     If Index = 0 Then
         lblNm(Index + 3) = ""
     ElseIf Index = 1 Then
@@ -1196,7 +1309,7 @@ Dim rscbo As New ADODB.Recordset
 If Index = 0 Then parentItem = Trim(cbo(0))
 If cbo(Index) <> "" Then
     cbo(Index) = cbo(Index)
-    If cbo(Index).MatchFound = True Then
+    If cbo(Index).matchFound = True Then
         lblNm(Index) = cbo(Index).Column(1)
         
         If Index = 0 Then 'Cbo Parent
@@ -1239,7 +1352,7 @@ If cbo(Index) <> "" Then
         End If
         '**************
         
-        LblErrMsg = ""
+        lblErrMsg = ""
     Else
         lblNm(Index) = ""
         
@@ -1249,12 +1362,12 @@ If cbo(Index) <> "" Then
         ElseIf Index = 1 Then
             txtNm = ""
         End If
-        LblErrMsg = DisplayMsg(4002 + Index)
+        lblErrMsg = DisplayMsg(4002 + Index)
     End If
 Else
     Call headerGrid
     lblNm(Index) = ""
-    LblErrMsg = ""
+    lblErrMsg = ""
 End If
 End Sub
 
@@ -1375,7 +1488,7 @@ End Sub
 Public Sub Grid_AfterEdit(ByVal Row As Long, ByVal Col As Long)
 Dim TextGrid As String
 
-LblErrMsg = ""
+lblErrMsg = ""
 With grid
     TextGrid = grid.Text
     
@@ -1438,11 +1551,11 @@ Me.MousePointer = vbHourglass
 Select Case Index
 Case 0: 'Submit
     If hakUpdate(Me.Name) = 0 Then _
-        LblErrMsg = DisplayMsg(3008): Me.MousePointer = vbDefault: Exit Sub
+        lblErrMsg = DisplayMsg(3008): Me.MousePointer = vbDefault: Exit Sub
     
     '****** Validate ********
     If cbo(0) <> parentItem Then
-        LblErrMsg = DisplayMsg(1007)
+        lblErrMsg = DisplayMsg(1007)
         cbo(0).SetFocus
     Else
 
@@ -1452,7 +1565,7 @@ Case 0: 'Submit
         Else
             '********* Simpan atau Ubah
             If LCase(Trim(cbo(1))) = LCase(Trim(parentItem)) Then 'Jika sama dgn Parentnya
-                LblErrMsg = DisplayMsg(1014)
+                lblErrMsg = DisplayMsg(1014)
                 cbo(1).SetFocus
             Else
                 
@@ -1460,7 +1573,7 @@ Case 0: 'Submit
                 sama = False
                 Call samaParent(parentItem)
                 If sama = True Then
-                    LblErrMsg = DisplayMsg(1020)
+                    lblErrMsg = DisplayMsg(1020)
                     Me.MousePointer = vbDefault
                     Exit Sub
                 End If
@@ -1469,7 +1582,7 @@ Case 0: 'Submit
                 '**** CEK Data Kosong dan Cocok / Tdk
                 For i = 0 To 2
                     If cbo(i) = "" Then
-                        LblErrMsg = DisplayMsg(1008 + i)
+                        lblErrMsg = DisplayMsg(1008 + i)
                         cbo(i).SetFocus
                         Me.MousePointer = vbDefault
                         Exit Sub
@@ -1477,12 +1590,12 @@ Case 0: 'Submit
                         If i <> 2 Then
                             cbo(i).MatchEntry = 0
                             cbo(i) = cbo(i)
-                            If cbo(i).MatchFound = False Then
+                            If cbo(i).matchFound = False Then
                                 '**** cek Data cocok / tdk dgn Database
                                 Dim rsUnit As New ADODB.Recordset
                                 rsUnit.Open "select Item_Code from Item_Master where Item_Code='" & Trim(cbo(i)) & "'", Db, adOpenKeyset, adLockOptimistic
                                 If rsUnit.EOF = True Then
-                                    LblErrMsg = DisplayMsg(4002 + i)
+                                    lblErrMsg = DisplayMsg(4002 + i)
                                     cbo(i).MatchEntry = 2
                                     Me.MousePointer = vbDefault
                                     Exit Sub
@@ -1493,7 +1606,7 @@ Case 0: 'Submit
                         Else
                                 rsUnit.Open "select * from unit_Cls where unit_cls='" & Trim(cbo(2)) & "'", Db, adOpenKeyset, adLockOptimistic
                                 If rsUnit.EOF = True Then
-                                    LblErrMsg = DisplayMsg(4004)
+                                    lblErrMsg = DisplayMsg(4004)
                                     Me.MousePointer = vbDefault
                                     rsUnit.Close
                                     Exit Sub
@@ -1506,10 +1619,10 @@ Case 0: 'Submit
 
                 '***** Validate ******
                 If CDbl(txtQty) = 0 Then 'Qty tdk boleh 0
-                    LblErrMsg = DisplayMsg(1012)
+                    lblErrMsg = DisplayMsg(1012)
                     txtQty.SetFocus
                 ElseIf IsDate(dtAkhir) = False And dtAkhir <> "99/99/9999" Then
-                    LblErrMsg = DisplayMsg(1021)
+                    lblErrMsg = DisplayMsg(1021)
                     dtAkhir.SetFocus
                 Else
                     '******** Format Tanggal Awal & Tanggal Akhir yg diinput
@@ -1519,7 +1632,7 @@ Case 0: 'Submit
                         tglAkhir = Format(dtAkhir, "yyyyMMdd")
                         If Format(dtAwal, "yyyy-MM-dd") > _
                             Format(CDate(dtAkhir), "yyyy-MM-dd") Then _
-                            LblErrMsg = DisplayMsg("0063") & " " & Format(dtAwal, "dd MMM yyyy"): _
+                            lblErrMsg = DisplayMsg("0063") & " " & Format(dtAwal, "dd MMM yyyy"): _
                             dtAkhir1.SetFocus: Me.MousePointer = vbDefault: Exit Sub
                     Else
                         tglAkhir = "99999999"
@@ -1561,13 +1674,13 @@ Sub simpanData()
     If Not rsSimpan.EOF Then 'jika telah ada data
         rsSimpan.Find "Start_Date = '" & tglAwal & "'"
         If Not rsSimpan.EOF Then 'jika telah ada data dan start date sama
-            LblErrMsg = DisplayMsg(1015)
+            lblErrMsg = DisplayMsg(1015)
             dtAwal.SetFocus
             GoTo ErrExit
         Else
             'Yudha 2008-01-15 : Tambah dialog box konfirmasi lanjutkan proses atau tidak
             If MsgBox("Item already exists. Do you want to continue ?", vbQuestion + vbOKCancel) <> vbOK Then
-                LblErrMsg = DisplayMsg(8097)
+                lblErrMsg = DisplayMsg(8097)
                 GoTo ErrExit
             End If
         End If
@@ -1601,7 +1714,7 @@ Sub simpanData()
     Call IsiGrid
     Call Kosong(1)
     
-    LblErrMsg = DisplayMsg(1000)
+    lblErrMsg = DisplayMsg(1000)
     
 ErrExit:
     Set rsUpdate = Nothing
@@ -1622,7 +1735,7 @@ Dim rsUpdate As New ADODB.Recordset 'utk Update Data
         tglSeblm = rsUpdate("tglSblm")
 
         If Format(dtAwal, "yyyyMMdd") <= tglSeblm Then
-            LblErrMsg = DisplayMsg(8055) & " " & _
+            lblErrMsg = DisplayMsg(8055) & " " & _
                 Format(Left(tglSeblm, 4) & "-" & CInt(Mid(tglSeblm, 5, 2)) & "-" & _
                 Right(tglSeblm, 2), "dd mmmm yyyy")
             dtAwal.SetFocus
@@ -1642,7 +1755,7 @@ Dim rsUpdate As New ADODB.Recordset 'utk Update Data
         tglSesdh = CDate(Left(rsUpdate("tglSsdh"), 4) & "-" & Mid(rsUpdate("tglSsdh"), 5, 2) & "-" & Right(rsUpdate("tglSsdh"), 2))
 
         If IIf(IsDate(dtAkhir), Format(dtAkhir, "yyyyMMdd"), "99999999") >= Format(tglSesdh, "yyyyMMdd") Then
-            LblErrMsg = DisplayMsg(8054) & " " & Format(tglSesdh, "dd MMM yyyy")
+            lblErrMsg = DisplayMsg(8054) & " " & Format(tglSesdh, "dd MMM yyyy")
             dtAkhir1.SetFocus
             Me.MousePointer = vbDefault
             Exit Sub
@@ -1684,7 +1797,7 @@ Dim rsUpdate As New ADODB.Recordset 'utk Update Data
 
     Call IsiGrid
     Call Kosong(1)
-    LblErrMsg = DisplayMsg(1101)
+    lblErrMsg = DisplayMsg(1101)
 
 End Sub
 
@@ -1749,7 +1862,7 @@ Dim rsUpdate As New Recordset
     Set rsUpdate = Nothing
     Call IsiGrid
     Call Kosong(1)
-    LblErrMsg = DisplayMsg(1201)
+    lblErrMsg = DisplayMsg(1201)
 '****************************
 End Sub
 
@@ -1790,7 +1903,7 @@ Dim Rpt As New FrmRpt3
     
     
     If rsRpt.EOF Then
-        LblErrMsg.Caption = DisplayMsg(4002)
+        lblErrMsg.Caption = DisplayMsg(4002)
         cbo(0).SetFocus
     Else
         sqlprint = sql
@@ -1869,11 +1982,11 @@ Private Sub txtRQty_GotFocus()
 End Sub
 
 Private Sub dtAwal_Change()
-    LblErrMsg = ""
+    lblErrMsg = ""
     If IsDate(dtAkhir) Then
         If Format(dtAwal, "yyyy-MM-dd") > _
             Format(CDate(dtAkhir), "yyyy-MM-dd") Then _
-        LblErrMsg = DisplayMsg(4068): Exit Sub
+        lblErrMsg = DisplayMsg(4068): Exit Sub
     End If
 End Sub
 
@@ -1882,11 +1995,11 @@ Private Sub dtAwal_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub dtAkhir1_Change()
-    LblErrMsg = ""
+    lblErrMsg = ""
     dtAkhir = Format(dtAkhir1, "MM/dd/yyyy")
     If Format(dtAwal, "yyyy-MM-dd") > _
         Format(CDate(dtAkhir), "yyyy-MM-dd") Then _
-        LblErrMsg = DisplayMsg(4066): Exit Sub
+        lblErrMsg = DisplayMsg(4066): Exit Sub
 End Sub
 
 Private Sub dtAkhir1_KeyDown(KeyCode As Integer, Shift As Integer)
@@ -1902,7 +2015,7 @@ Select Case Index
         DoEvents
         Unload Me
     Case 1: 'BOM inquiry
-        If hakAkses("frmBOMInquiry") = 0 Then LblErrMsg = DisplayMsg(3007)
+        If hakAkses("frmBOMInquiry") = 0 Then lblErrMsg = DisplayMsg(3007)
         
         If lblNm(3).Caption <> "" Then
             frmBOMInquiry.cbo(0) = cbo(0)
@@ -1915,7 +2028,7 @@ Select Case Index
          frmBOMInquiry.command2.Enabled = True
         End If
         
-        frmBOMInquiry.cmdsubmenu(0).Caption = "&Back"
+        frmBOMInquiry.cmdSubMenu(0).Caption = "&Back"
         frmBOMInquiry.Show
         Unload Me
 End Select
@@ -1929,6 +2042,6 @@ Private Sub CtrlMenu1_ErrMessage(ErrMsg As String)
 If ErrMsg = "" Then
     Unload Me
 Else
-    LblErrMsg.Caption = ErrMsg
+    lblErrMsg.Caption = ErrMsg
 End If
 End Sub
