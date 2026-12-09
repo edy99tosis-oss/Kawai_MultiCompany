@@ -1,6 +1,6 @@
 VERSION 5.00
-Object = "{BEEECC20-4D5F-4F8B-BFDC-5D9B6FBDE09D}#1.0#0"; "vsFlex8.ocx"
-Object = "{0D452EE1-E08F-101A-852E-02608C4D0BB4}#2.0#0"; "FM20.dll"
+Object = "{BEEECC20-4D5F-4F8B-BFDC-5D9B6FBDE09D}#1.0#0"; "vsflex8.ocx"
+Object = "{0D452EE1-E08F-101A-852E-02608C4D0BB4}#2.0#0"; "FM20.DLL"
 Object = "{86CF1D34-0C5F-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCT2.OCX"
 Begin VB.Form frmPOParts 
    BackColor       =   &H00FDDFE3&
@@ -276,7 +276,7 @@ Begin VB.Form frmPOParts
             Strikethrough   =   0   'False
          EndProperty
          CustomFormat    =   "MMM yyyy"
-         Format          =   61014019
+         Format          =   131465219
          UpDown          =   -1  'True
          CurrentDate     =   37798
       End
@@ -1109,7 +1109,7 @@ Begin VB.Form frmPOParts
          Strikethrough   =   0   'False
       EndProperty
       CustomFormat    =   "dd MMM yyyy"
-      Format          =   61014019
+      Format          =   131465219
       CurrentDate     =   37798
    End
    Begin MSComCtl2.DTPicker dtpDeliveryDate 
@@ -1131,7 +1131,7 @@ Begin VB.Form frmPOParts
          Strikethrough   =   0   'False
       EndProperty
       CustomFormat    =   "dd MMM yyyy"
-      Format          =   61014019
+      Format          =   131465219
       CurrentDate     =   37798
    End
    Begin VSFlex8Ctl.VSFlexGrid Grid 
@@ -2229,7 +2229,7 @@ Sub Browse()
 Dim p As String
 Dim a As Double
 
-    LblErrMsg = ""
+    lblErrMsg = ""
 
     sql = "select * from purchaseorder_master where po_no='" & txtPoNo.Text & "' and sheetcoil_cls=0"
     If RS.State <> adStateClosed Then RS.Close
@@ -2783,88 +2783,190 @@ End If
     Set RsItem = Db.Execute(sqlitem)
     
     If Not (RsItem.BOF And RsItem.EOF) Then
+'    With grid
+'    Do While Not RsItem.EOF
+'
+'        .Rows = .Rows + 1
+'
+'        If i > 2 Then
+'            kodeitem = kodeitem & "','" & Trim(RsItem("Item_Code"))
+'        Else
+'            kodeitem = Trim(RsItem("Item_Code"))
+'        End If
+'        .TextMatrix(i, bteColProdCode) = Trim(RsItem("Item_Code"))
+'
+'        .TextMatrix(i, bteColDesc) = IIf(IsNull(RsItem("item_name")), "", Trim(RsItem("item_name")))
+'        If RsItem("finishgoodpart_cls") = "01" Then
+'            .TextMatrix(i, bteColQty) = Format(Val(RsItem("number_entering") & ""), gs_formatBox)
+'            spq = .TextMatrix(i, bteColQty)
+'        Else
+'            .TextMatrix(i, bteColQty) = Format(Val(RsItem("number_box") & ""), gs_formatBox)
+'            spq = .TextMatrix(i, bteColQty)
+'        End If
+'
+'        .TextMatrix(i, bteColOrderPoint) = Format(Val(RsItem("orderpoint_qty") & ""), gs_formatQty)
+'        .TextMatrix(i, bteColMinOrder) = Format(Val(RsItem("MinOrder") & ""), gs_formatQty) 'Add for KAWAI 20090501
+'        moq = .TextMatrix(i, bteColMinOrder)
+'
+'        .TextMatrix(i, bteColLotQty) = Format(Val(RsItem("lot_qty") & ""), gs_formatQty)
+'
+'        If IsNull(RsItem("unit_cls")) Then
+'          .TextMatrix(i, bteColUnitCls) = " "
+'          .TextMatrix(i, 4) = " "
+'        Else
+'          .TextMatrix(i, bteColUnitCls) = Trim(RsItem("Unit_cls"))
+'          .TextMatrix(i, bteColUnit) = Trim(RsItem("unitDesc"))
+'
+'        End If
+'
+'        If adaim = True Then
+'            .TextMatrix(i, bteColCurrCode) = ""
+'            .TextMatrix(i, bteColCurr) = ""
+'            .TextMatrix(i, bteColPrice) = Format(0, gs_formatPrice)
+'        Else
+'            If IsNull(RsItem("currency_code")) Then
+'               .TextMatrix(i, bteColCurrCode) = ""
+'               .TextMatrix(i, bteColCurr) = ""
+'            Else
+'              .TextMatrix(i, bteColCurrCode) = Trim(RsItem("currency_code"))
+'              .TextMatrix(i, bteColCurr) = Trim(RsItem("currDesc"))
+'
+'            End If
+'            .TextMatrix(i, bteColPrice) = Format(Trim(RsItem("price")), gs_formatPrice)
+'        End If
+'
+'        .TextMatrix(i, bteColReq) = Format(IIf(IsNull(RsItem("requirement")), 0, RsItem("requirement")), gs_formatQty)
+'        req = IIf(IsNull(RsItem("requirement")), 0, RsItem("requirement"))
+'
+'        .TextMatrix(i, bteColFixOrder) = Format(IIf(IsNull(RsItem("fixorder")), 0, RsItem("fixorder")), gs_formatQty)
+'
+'        .TextMatrix(i, bteColStock) = Format(IIf(IsNull(RsItem("currstock")), 0, RsItem("currstock")), gs_formatQty)
+'        lastMth = IIf(IsNull(RsItem("currstock")), 0, RsItem("currstock"))
+'
+'        .TextMatrix(i, btecolReqNext) = Format(IIf(IsNull(RsItem("requirementnextmonth")), 0, RsItem("requirementnextmonth")), gs_formatQty)
+'        reqN = IIf(IsNull(RsItem("requirementnextmonth")), 0, RsItem("requirementnextmonth"))
+'
+'        .TextMatrix(i, bteColSafe) = Format(IIf(IsNull(RsItem("safety_stock")), 0, RsItem("safety_stock")), gs_formatQty)
+'        safe = IIf(IsNull(RsItem("safety_stock")), 0, RsItem("safety_stock"))
+'
+'        .TextMatrix(i, bteColSafePercen) = Format(IIf(IsNull(RsItem("safety_stock_percentage")), 0, RsItem("safety_stock_percentage")), gs_formatQty)
+'        safePer = IIf(IsNull(RsItem("safety_stock_percentage")), 0, RsItem("safety_stock_percentage"))
+'
+'        .TextMatrix(i, bteColSuggestion) = Format(suggestionOrder(CDbl(lastMth), CDbl(req), CDbl(reqN), CDbl(safe), CDbl(safePer), CDbl(moq), CDbl(spq)), gs_formatQty)
+'        .TextMatrix(i, bteColOrder) = Format(0, gs_formatQty)
+'        .TextMatrix(i, bteColEndQty) = Format(CDbl(lastMth) + CDbl(.TextMatrix(i, bteColFixOrder)) - CDbl(req), gs_formatQty)
+'        .TextMatrix(i, bteColAmount) = Format(CDbl(.TextMatrix(i, bteColPrice)) * CDbl(.TextMatrix(i, bteColOrder)), gs_formatAmount)
+'        .TextMatrix(i, bteColQtyContract) = Format(IIf(IsNull(RsItem("QtyContract")), 0, RsItem("QtyContract")), gs_formatQty)
+'        .TextMatrix(i, bteColRemainQtyContract) = Format(IIf(IsNull(RsItem("RemainQtyContract")), 0, RsItem("RemainQtyContract")), gs_formatQty)
+'
+'        .Cell(flexcpBackColor, i, bteColSelect) = &HFFFFFF
+'        .Cell(flexcpChecked, i, bteColSelect) = flexUnchecked
+'        .Cell(flexcpBackColor, i, bteColOrder) = &HFFFFFF
+'        RsItem.MoveNext
+'        i = i + 1
+'    Loop
+'    End With
+
     With grid
-    Do While Not RsItem.EOF
-        
-        .Rows = .Rows + 1
-        
-        If i > 2 Then
-            kodeitem = kodeitem & "','" & Trim(RsItem("Item_Code"))
-        Else
-            kodeitem = Trim(RsItem("Item_Code"))
-        End If
-        .TextMatrix(i, bteColProdCode) = Trim(RsItem("Item_Code"))
-        
-        .TextMatrix(i, bteColDesc) = IIf(IsNull(RsItem("item_name")), "", Trim(RsItem("item_name")))
-        If RsItem("finishgoodpart_cls") = "01" Then
-            .TextMatrix(i, bteColQty) = Format(Val(RsItem("number_entering") & ""), gs_formatBox)
-            spq = .TextMatrix(i, bteColQty)
-        Else
-            .TextMatrix(i, bteColQty) = Format(Val(RsItem("number_box") & ""), gs_formatBox)
-            spq = .TextMatrix(i, bteColQty)
-        End If
-        
-        .TextMatrix(i, bteColOrderPoint) = Format(Val(RsItem("orderpoint_qty") & ""), gs_formatQty)
-        .TextMatrix(i, bteColMinOrder) = Format(Val(RsItem("MinOrder") & ""), gs_formatQty) 'Add for KAWAI 20090501
-        moq = .TextMatrix(i, bteColMinOrder)
-        
-        .TextMatrix(i, bteColLotQty) = Format(Val(RsItem("lot_qty") & ""), gs_formatQty)
-        
-        If IsNull(RsItem("unit_cls")) Then
-          .TextMatrix(i, bteColUnitCls) = " "
-          .TextMatrix(i, 4) = " "
-        Else
-          .TextMatrix(i, bteColUnitCls) = Trim(RsItem("Unit_cls"))
-          .TextMatrix(i, bteColUnit) = Trim(RsItem("unitDesc"))
-          
-        End If
-                
-        If adaim = True Then
-            .TextMatrix(i, bteColCurrCode) = ""
-            .TextMatrix(i, bteColCurr) = ""
-            .TextMatrix(i, bteColPrice) = Format(0, gs_formatPrice)
-        Else
-            If IsNull(RsItem("currency_code")) Then
-               .TextMatrix(i, bteColCurrCode) = ""
-               .TextMatrix(i, bteColCurr) = ""
+    
+        ' Matikan redraw agar grid tidak refresh setiap pengisian cell
+        .Redraw = False
+    
+        Do While Not RsItem.EOF
+    
+            ' Tambahkan baris
+            .Rows = .Rows + 1
+    
+            If i > 2 Then
+                kodeitem = kodeitem & "','" & Trim(RsItem("Item_Code"))
             Else
-              .TextMatrix(i, bteColCurrCode) = Trim(RsItem("currency_code"))
-              .TextMatrix(i, bteColCurr) = Trim(RsItem("currDesc"))
-              
+                kodeitem = Trim(RsItem("Item_Code"))
             End If
-            .TextMatrix(i, bteColPrice) = Format(Trim(RsItem("price")), gs_formatPrice)
-        End If
-        
-        .TextMatrix(i, bteColReq) = Format(IIf(IsNull(RsItem("requirement")), 0, RsItem("requirement")), gs_formatQty)
-        req = IIf(IsNull(RsItem("requirement")), 0, RsItem("requirement"))
-               
-        .TextMatrix(i, bteColFixOrder) = Format(IIf(IsNull(RsItem("fixorder")), 0, RsItem("fixorder")), gs_formatQty)
-        
-        .TextMatrix(i, bteColStock) = Format(IIf(IsNull(RsItem("currstock")), 0, RsItem("currstock")), gs_formatQty)
-        lastMth = IIf(IsNull(RsItem("currstock")), 0, RsItem("currstock"))
-        
-        .TextMatrix(i, btecolReqNext) = Format(IIf(IsNull(RsItem("requirementnextmonth")), 0, RsItem("requirementnextmonth")), gs_formatQty)
-        reqN = IIf(IsNull(RsItem("requirementnextmonth")), 0, RsItem("requirementnextmonth"))
-        
-        .TextMatrix(i, bteColSafe) = Format(IIf(IsNull(RsItem("safety_stock")), 0, RsItem("safety_stock")), gs_formatQty)
-        safe = IIf(IsNull(RsItem("safety_stock")), 0, RsItem("safety_stock"))
-        
-        .TextMatrix(i, bteColSafePercen) = Format(IIf(IsNull(RsItem("safety_stock_percentage")), 0, RsItem("safety_stock_percentage")), gs_formatQty)
-        safePer = IIf(IsNull(RsItem("safety_stock_percentage")), 0, RsItem("safety_stock_percentage"))
-        
-        .TextMatrix(i, bteColSuggestion) = Format(suggestionOrder(CDbl(lastMth), CDbl(req), CDbl(reqN), CDbl(safe), CDbl(safePer), CDbl(moq), CDbl(spq)), gs_formatQty)
-        .TextMatrix(i, bteColOrder) = Format(0, gs_formatQty)
-        .TextMatrix(i, bteColEndQty) = Format(CDbl(lastMth) + CDbl(.TextMatrix(i, bteColFixOrder)) - CDbl(req), gs_formatQty)
-        .TextMatrix(i, bteColAmount) = Format(CDbl(.TextMatrix(i, bteColPrice)) * CDbl(.TextMatrix(i, bteColOrder)), gs_formatAmount)
-        .TextMatrix(i, bteColQtyContract) = Format(IIf(IsNull(RsItem("QtyContract")), 0, RsItem("QtyContract")), gs_formatQty)
-        .TextMatrix(i, bteColRemainQtyContract) = Format(IIf(IsNull(RsItem("RemainQtyContract")), 0, RsItem("RemainQtyContract")), gs_formatQty)
-          
-        .Cell(flexcpBackColor, i, bteColSelect) = &HFFFFFF
-        .Cell(flexcpChecked, i, bteColSelect) = flexUnchecked
-        .Cell(flexcpBackColor, i, bteColOrder) = &HFFFFFF
-        RsItem.MoveNext
-        i = i + 1
-    Loop
+    
+            .TextMatrix(i, bteColProdCode) = Trim(RsItem("Item_Code"))
+    
+            .TextMatrix(i, bteColDesc) = IIf(IsNull(RsItem("item_name")), "", Trim(RsItem("item_name")))
+    
+            If RsItem("finishgoodpart_cls") = "01" Then
+                .TextMatrix(i, bteColQty) = Format(Val(RsItem("number_entering") & ""), gs_formatBox)
+                spq = .TextMatrix(i, bteColQty)
+            Else
+                .TextMatrix(i, bteColQty) = Format(Val(RsItem("number_box") & ""), gs_formatBox)
+                spq = .TextMatrix(i, bteColQty)
+            End If
+    
+            .TextMatrix(i, bteColOrderPoint) = Format(Val(RsItem("orderpoint_qty") & ""), gs_formatQty)
+            .TextMatrix(i, bteColMinOrder) = Format(Val(RsItem("MinOrder") & ""), gs_formatQty)
+            moq = .TextMatrix(i, bteColMinOrder)
+    
+            .TextMatrix(i, bteColLotQty) = Format(Val(RsItem("lot_qty") & ""), gs_formatQty)
+    
+            If IsNull(RsItem("unit_cls")) Then
+                .TextMatrix(i, bteColUnitCls) = " "
+                .TextMatrix(i, 4) = " "
+            Else
+                .TextMatrix(i, bteColUnitCls) = Trim(RsItem("Unit_cls"))
+                .TextMatrix(i, bteColUnit) = Trim(RsItem("unitDesc"))
+            End If
+    
+            If adaim = True Then
+                .TextMatrix(i, bteColCurrCode) = ""
+                .TextMatrix(i, bteColCurr) = ""
+                .TextMatrix(i, bteColPrice) = Format(0, gs_formatPrice)
+            Else
+                If IsNull(RsItem("currency_code")) Then
+                    .TextMatrix(i, bteColCurrCode) = ""
+                    .TextMatrix(i, bteColCurr) = ""
+                Else
+                    .TextMatrix(i, bteColCurrCode) = Trim(RsItem("currency_code"))
+                    .TextMatrix(i, bteColCurr) = Trim(RsItem("currDesc"))
+                End If
+    
+                .TextMatrix(i, bteColPrice) = Format(Trim(RsItem("price")), gs_formatPrice)
+            End If
+    
+            .TextMatrix(i, bteColReq) = Format(IIf(IsNull(RsItem("requirement")), 0, RsItem("requirement")), gs_formatQty)
+            req = IIf(IsNull(RsItem("requirement")), 0, RsItem("requirement"))
+    
+            .TextMatrix(i, bteColFixOrder) = Format(IIf(IsNull(RsItem("fixorder")), 0, RsItem("fixorder")), gs_formatQty)
+    
+            .TextMatrix(i, bteColStock) = Format(IIf(IsNull(RsItem("currstock")), 0, RsItem("currstock")), gs_formatQty)
+            lastMth = IIf(IsNull(RsItem("currstock")), 0, RsItem("currstock"))
+    
+            .TextMatrix(i, btecolReqNext) = Format(IIf(IsNull(RsItem("requirementnextmonth")), 0, RsItem("requirementnextmonth")), gs_formatQty)
+            reqN = IIf(IsNull(RsItem("requirementnextmonth")), 0, RsItem("requirementnextmonth"))
+    
+            .TextMatrix(i, bteColSafe) = Format(IIf(IsNull(RsItem("safety_stock")), 0, RsItem("safety_stock")), gs_formatQty)
+            safe = IIf(IsNull(RsItem("safety_stock")), 0, RsItem("safety_stock"))
+    
+            .TextMatrix(i, bteColSafePercen) = Format(IIf(IsNull(RsItem("safety_stock_percentage")), 0, RsItem("safety_stock_percentage")), gs_formatQty)
+            safePer = IIf(IsNull(RsItem("safety_stock_percentage")), 0, RsItem("safety_stock_percentage"))
+    
+            .TextMatrix(i, bteColSuggestion) = Format(suggestionOrder(CDbl(lastMth), CDbl(req), CDbl(reqN), CDbl(safe), CDbl(safePer), CDbl(moq), CDbl(spq)), gs_formatQty)
+    
+            .TextMatrix(i, bteColOrder) = Format(0, gs_formatQty)
+    
+            .TextMatrix(i, bteColEndQty) = Format(CDbl(lastMth) + CDbl(.TextMatrix(i, bteColFixOrder)) - CDbl(req), gs_formatQty)
+    
+            .TextMatrix(i, bteColAmount) = Format(CDbl(.TextMatrix(i, bteColPrice)) * CDbl(.TextMatrix(i, bteColOrder)), gs_formatAmount)
+    
+            .TextMatrix(i, bteColQtyContract) = Format(IIf(IsNull(RsItem("QtyContract")), 0, RsItem("QtyContract")), gs_formatQty)
+    
+            .TextMatrix(i, bteColRemainQtyContract) = Format(IIf(IsNull(RsItem("RemainQtyContract")), 0, RsItem("RemainQtyContract")), gs_formatQty)
+    
+            .Cell(flexcpBackColor, i, bteColSelect) = &HFFFFFF
+            .Cell(flexcpChecked, i, bteColSelect) = flexUnchecked
+            .Cell(flexcpBackColor, i, bteColOrder) = &HFFFFFF
+    
+            RsItem.MoveNext
+            i = i + 1
+    
+        Loop
+    
+        ' Aktifkan kembali redraw setelah seluruh data selesai
+        .Redraw = True
+        .Refresh
+    
     End With
     End If
 
@@ -2913,7 +3015,7 @@ Private Sub TxtFc_Change()
         TxtFactoryName = TxtFc.List(TxtFc.ListIndex, 1)
     Else
         TxtFactoryName = ""
-        LblErrMsg.Caption = DisplayMsg(4069)  '"Record is not found"
+        lblErrMsg.Caption = DisplayMsg(4069)  '"Record is not found"
     End If
     Call SetComboWHTo
 End Sub
@@ -2940,7 +3042,7 @@ Sub Kosong()
     
     ubah = False
     ada = False
-    LblErrMsg = ""
+    lblErrMsg = ""
     statusfix = 0
     kodeitem = ""
     
@@ -3374,7 +3476,7 @@ Private Sub cmdSearch_Click()
     
     Dim i As Double
     
-    LblErrMsg = ""
+    lblErrMsg = ""
     
     If txtSearch = "" Or grid.Rows = 2 Then txtSearch.SetFocus: Exit Sub
     If grid.Row = grid.Rows - 1 Then i = 2 Else i = grid.Row + 1
@@ -3396,7 +3498,7 @@ Private Sub cmdSearch_Click()
         If i = grid.Rows - 1 Then
             txtSearch = ""
             i = 2
-            LblErrMsg = DisplayMsg(8012)
+            lblErrMsg = DisplayMsg(8012)
             Exit Do
         End If
     Loop
@@ -3504,7 +3606,7 @@ Dim ketemu As Boolean
 Dim t As String
 
     ketemu = False
-    LblErrMsg = ""
+    lblErrMsg = ""
 
     kunci (False)
     GetDefaultValue
@@ -3560,7 +3662,7 @@ Private Sub cboStatus_KeyDown(KeyCode As MSForms.ReturnInteger, Shift As Integer
 End Sub
 
 Private Sub cbopono_Click()
-    LblErrMsg = ""
+    lblErrMsg = ""
     txtPoNo.Text = cboPONo.Text
     Header
     GetDefaultValue
@@ -3633,7 +3735,7 @@ Private Sub txtpono_KeyPress(KeyAscii As Integer)
         GetDefaultValue
         kosongBwh
         Dim p As String
-        LblErrMsg = ""
+        lblErrMsg = ""
         sql = "select * from purchaseorder_master where po_no='" & txtPoNo.Text & "' and sheetcoil_cls=0"
         If RS.State <> adStateClosed Then RS.Close
         RS.Open sql, Db, adOpenKeyset, adLockOptimistic
@@ -3660,7 +3762,7 @@ Dim ketemu As Boolean
 Dim t As String
 
 ketemu = False
-LblErrMsg = ""
+lblErrMsg = ""
 kunci (False)
 ClearPO
     If cboSupplier.ListIndex <> -1 Then
@@ -3710,7 +3812,7 @@ ClearPO
         Else
             txtPoNo.Text = ""
         End If
-        LblErrMsg.Caption = DisplayMsg(4050) '"Record with this Supplier Code not Exist"
+        lblErrMsg.Caption = DisplayMsg(4050) '"Record with this Supplier Code not Exist"
         cboSupplier.SetFocus
         Exit Sub
 
@@ -3911,11 +4013,11 @@ With grid
         txtSearch = ""
         If .TextMatrix(Row, bteColOrder) = "" Then .TextMatrix(Row, bteColOrder) = Format(0, gs_formatQty)
         If IsNumeric(.TextMatrix(Row, bteColOrder)) = False Then .TextMatrix(Row, bteColOrder) = Format(0, gs_formatQty)
-        If CDbl(.TextMatrix(Row, bteColOrder)) > gd_MaxQty Then LblErrMsg = DisplayMsg(4045) & " " & gd_MaxQty: .TextMatrix(Row, bteColOrder) = Format(orderawal, gs_formatQty): .SetFocus: Exit Sub  '"Quantity must be lower or equal than 9,999,999.99"
-        LblErrMsg = ""
+        If CDbl(.TextMatrix(Row, bteColOrder)) > gd_MaxQty Then lblErrMsg = DisplayMsg(4045) & " " & gd_MaxQty: .TextMatrix(Row, bteColOrder) = Format(orderawal, gs_formatQty): .SetFocus: Exit Sub  '"Quantity must be lower or equal than 9,999,999.99"
+        lblErrMsg = ""
         If CDbl(.TextMatrix(Row, bteColOrder)) < CDbl(.TextMatrix(Row, bteColMinOrder)) Then
 
-            LblErrMsg = "[9000]-Quantity must be greater or equal to Minimum Order"
+            lblErrMsg = "[9000]-Quantity must be greater or equal to Minimum Order"
             .TextMatrix(Row, bteColOrder) = Format(orderawal, gs_formatQty)
             .SetFocus
             Exit Sub
@@ -3941,7 +4043,7 @@ With grid
             .TextMatrix(Row, bteColRemainQtyContract) = Format((CDbl(.TextMatrix(Row, bteColRemainQtyContract)) - CDbl(.TextMatrix(Row, bteColOrder))), gs_formatQty)
         
             If .TextMatrix(Row, bteColRemainQtyContract) < 0 Then
-                LblErrMsg.Caption = "Invalid Qty, Qty Contract Remaining " & TempQtyBefore & " !"
+                lblErrMsg.Caption = "Invalid Qty, Qty Contract Remaining " & TempQtyBefore & " !"
                 .SetFocus
                 
                 Command1(0).Enabled = False
@@ -3958,7 +4060,7 @@ With grid
         If TempQtyBefore <> 0 Then
             If tempPriceContractBefore <> "" Then
             If txtPriceContract.Text <> tempPriceContractBefore Then
-                LblErrMsg.Caption = DisplayMsg(9016)
+                lblErrMsg.Caption = DisplayMsg(9016)
                 Exit Sub
             End If
         End If
@@ -4014,7 +4116,7 @@ With grid
             
             Set RS = Db.Execute(sql)
                 If Not (RS.BOF And RS.EOF) Then
-                LblErrMsg = DisplayMsg(59)
+                lblErrMsg = DisplayMsg(59)
                 .AddItem ""
                 .TextMatrix(Row, bteColOrder) = Format(orderawal, gs_formatQty)
                 .TextMatrix(Row, bteColFixOrder) = Format(orderawal, gs_formatQty)
@@ -4140,7 +4242,7 @@ Private Sub grid_Click()
 End Sub
 
 Private Sub Grid_KeyPressEdit(ByVal Row As Long, ByVal Col As Long, KeyAscii As Integer)
-LblErrMsg = ""
+lblErrMsg = ""
   If grid.Col = bteColOrder Then
     If Not (KeyAscii >= Asc("0") And KeyAscii <= Asc("9")) And KeyAscii <> vbKeyDelete And KeyAscii <> vbKeyBack And KeyAscii <> vbKeyReturn Then
       KeyAscii = 0
@@ -4153,7 +4255,7 @@ LblErrMsg = ""
   End If
 End Sub
 
-Private Sub Grid_AfterScroll(ByVal OldTopRow As Long, ByVal OldLeftCol As Long, ByVal NewTopRow As Long, ByVal NewLeftCol As Long)
+Private Sub grid_AfterScroll(ByVal OldTopRow As Long, ByVal OldLeftCol As Long, ByVal NewTopRow As Long, ByVal NewLeftCol As Long)
     cbocurr.Visible = False
     cboprice.Visible = False
 End Sub
@@ -4165,7 +4267,7 @@ Dim startm As Date
 Dim endm As Date
 
 If grid.Rows > 2 Then
-    If hakAkses("frm_ReceiptSupplyScheculeInquiry") = 0 Then LblErrMsg = DisplayMsg(3007):   Exit Sub
+    If hakAkses("frm_ReceiptSupplyScheculeInquiry") = 0 Then lblErrMsg = DisplayMsg(3007):   Exit Sub
     date1 = DateAdd("m", 1, dtpPeriod.Value)
     diff = DateDiff("d", Format(dtpPeriod, "yyyy-mm-01"), Format(date1, "yyyy-mm-01"))
     startm = CDate(Year(dtpPeriod) & "-" & Month(dtpPeriod) & "-01")
@@ -4193,22 +4295,22 @@ Dim strTempCurr As String
 Dim VSeq As Long
 
 Me.MousePointer = vbHourglass
-LblErrMsg = ""
+lblErrMsg = ""
 a = 0
 
 Select Case Index
 Case 0
 
-    If hakUpdate(Me.Name) = 0 Then LblErrMsg = DisplayMsg(3008): Me.MousePointer = vbDefault: Exit Sub
+    If hakUpdate(Me.Name) = 0 Then lblErrMsg = DisplayMsg(3008): Me.MousePointer = vbDefault: Exit Sub
     
     If txtPoNo.Text = "" Then
         txtPoNo.SetFocus
-        LblErrMsg = DisplayMsg(1048) '"Please Select PO No"
+        lblErrMsg = DisplayMsg(1048) '"Please Select PO No"
         Me.MousePointer = vbDefault
         Exit Sub
     ElseIf cboSupplier.Text = "" Then
         cboSupplier.SetFocus
-        LblErrMsg = DisplayMsg(1054) '"Please Select Supplier Code"
+        lblErrMsg = DisplayMsg(1054) '"Please Select Supplier Code"
         Me.MousePointer = vbDefault
         Exit Sub
     
@@ -4222,7 +4324,7 @@ Case 0
     RS.Open sql, Db, adOpenKeyset, adLockOptimistic
 
     If RS.BOF And RS.EOF Then
-      LblErrMsg.Caption = DisplayMsg(4015)
+      lblErrMsg.Caption = DisplayMsg(4015)
       txtPoNo.SetFocus
       Me.MousePointer = vbDefault
       Exit Sub
@@ -4271,11 +4373,11 @@ Case 0
                         .Row = i
                         .SetFocus
                         actrow = i
-                        LblErrMsg = DisplayMsg(1012) '"Please Input Order Quantity"
+                        lblErrMsg = DisplayMsg(1012) '"Please Input Order Quantity"
                         Me.MousePointer = vbDefault
                         Exit Sub
                     ElseIf CDbl(.TextMatrix(i, bteColOrder)) > gd_MaxQty Then
-                        LblErrMsg = DisplayMsg(4045) & " " & gd_MaxQty '"Quantity must be lower or equal than 9,999,999.99"
+                        lblErrMsg = DisplayMsg(4045) & " " & gd_MaxQty '"Quantity must be lower or equal than 9,999,999.99"
                         .Col = bteColOrder
                         .Row = i
                         .SetFocus
@@ -4292,7 +4394,7 @@ Case 0
                             actrow = i
                             .SetFocus
                             grid_Click
-                            LblErrMsg = DisplayMsg(1028)
+                            lblErrMsg = DisplayMsg(1028)
                             Me.MousePointer = vbDefault
                             Exit Sub
                         End If
@@ -4311,7 +4413,7 @@ Case 0
                         actrow = i
                         .SetFocus
                         grid_Click
-                        LblErrMsg = DisplayMsg(4084)
+                        lblErrMsg = DisplayMsg(4084)
                         Me.MousePointer = vbHourglass
                         Exit Sub
                     End If
@@ -4325,7 +4427,7 @@ Case 0
                         .Row = i
                         .SetFocus
                         actrow = i
-                        LblErrMsg = DisplayMsg(1204)
+                        lblErrMsg = DisplayMsg(1204)
                         Me.MousePointer = vbDefault
                         Exit Sub
                     End If
@@ -4451,7 +4553,7 @@ Case 0
                                 
             End If
             
-            LblErrMsg = DisplayMsg(1101)
+            lblErrMsg = DisplayMsg(1101)
             
         End With
         
@@ -4466,15 +4568,15 @@ Case 2
 
     If cboStatus.ListIndex = 0 Then
         
-        If hakUpdate(Me.Name) = 0 Then LblErrMsg = DisplayMsg(3008): Me.MousePointer = vbDefault: Exit Sub
+        If hakUpdate(Me.Name) = 0 Then lblErrMsg = DisplayMsg(3008): Me.MousePointer = vbDefault: Exit Sub
         If cboSupplier.Text = "" Then
             cboSupplier.SetFocus
-            LblErrMsg = DisplayMsg(1054) '"Please Select Supplier Code"
+            lblErrMsg = DisplayMsg(1054) '"Please Select Supplier Code"
             Me.MousePointer = vbDefault
             Exit Sub
         ElseIf cboWHTo.matchFound = False Then
             cboWHTo.SetFocus
-            LblErrMsg = DisplayMsg("0031") '"Please Select Warehouse"
+            lblErrMsg = DisplayMsg("0031") '"Please Select Warehouse"
             Me.MousePointer = vbDefault
             Exit Sub
         Else
@@ -4482,7 +4584,7 @@ Case 2
                 cboSupplier.MatchEntry = 1
                 cboSupplier.Text = cboSupplier.Text
                 If cboSupplier.matchFound = False Then
-                    LblErrMsg = DisplayMsg(4050)
+                    lblErrMsg = DisplayMsg(4050)
                     cboSupplier.SetFocus
                     cboSupplier.MatchEntry = 2
                     Me.MousePointer = vbDefault
@@ -4493,7 +4595,7 @@ Case 2
                 
             If txtPoNo.Text = "" Then
                 txtPoNo.SetFocus
-                LblErrMsg = DisplayMsg(1046) '"Please Input PO No"
+                lblErrMsg = DisplayMsg(1046) '"Please Input PO No"
                 Me.MousePointer = vbDefault
                 Exit Sub
             End If
@@ -4510,7 +4612,7 @@ Case 2
                 RS.Open sql, Db, adOpenKeyset, adLockOptimistic
                   
                 If Not (RS.BOF And RS.EOF) Then
-                    LblErrMsg.Caption = DisplayMsg(1023)
+                    lblErrMsg.Caption = DisplayMsg(1023)
                     txtPoNo.SetFocus
                     Me.MousePointer = vbDefault
                     Exit Sub
@@ -4549,7 +4651,7 @@ Case 2
                 
             cboStatus.Text = "Update"
             If cboSupplier.Text <> "" Then browseitem: formatprice
-            LblErrMsg.Caption = DisplayMsg(1000)
+            lblErrMsg.Caption = DisplayMsg(1000)
             ubah = True
         End If
     
@@ -4557,7 +4659,7 @@ Case 2
     
         If txtPoNo.Text = "" Then
             txtPoNo.SetFocus
-            LblErrMsg = DisplayMsg(1048) '"Please Select PO No"
+            lblErrMsg = DisplayMsg(1048) '"Please Select PO No"
             Me.MousePointer = vbDefault
             Exit Sub
         Else
@@ -4569,7 +4671,7 @@ Case 2
                 txtGrandTotal.Text = Format(0, gs_formatAmount)
                 txtremarks.Text = ""
     
-                LblErrMsg.Caption = DisplayMsg(4015)
+                lblErrMsg.Caption = DisplayMsg(4015)
                 txtPoNo.SetFocus
                 Me.MousePointer = vbDefault
                 Exit Sub
@@ -4609,15 +4711,15 @@ End Sub
 
 Private Sub command2_Click(Index As Integer)
 Dim Atas As String
-LblErrMsg.Caption = ""
+lblErrMsg.Caption = ""
 
 Select Case Index
     Case 1:
             If intpage = 1 Then
-               LblErrMsg.Caption = DisplayMsg(4020) '"This is the first page !"
+               lblErrMsg.Caption = DisplayMsg(4020) '"This is the first page !"
             ElseIf jmlpage > 1 Then
                intpage = 1
-               LblErrMsg.Caption = ""
+               lblErrMsg.Caption = ""
             End If
 
             On Error Resume Next
@@ -4625,11 +4727,11 @@ Select Case Index
 
     Case 2:
             If intpage = 1 Then
-               LblErrMsg = DisplayMsg(4020) '"This is the first page !"
+               lblErrMsg = DisplayMsg(4020) '"This is the first page !"
             Else
                intpage = intpage - 1
                If intpage < 0 Then intpage = 0
-               LblErrMsg = ""
+               lblErrMsg = ""
             End If
             On Error Resume Next
             Atas = grid.TopRow
@@ -4641,9 +4743,9 @@ Select Case Index
             If intpage < jmlpage Then
               intpage = intpage + 1
               If intpage > jmlpage Then intpage = jmlpage
-              LblErrMsg.Caption = ""
+              lblErrMsg.Caption = ""
             Else
-              LblErrMsg.Caption = DisplayMsg(4021) '"This is the last page !"
+              lblErrMsg.Caption = DisplayMsg(4021) '"This is the last page !"
             End If
 
             On Error Resume Next
@@ -4651,10 +4753,10 @@ Select Case Index
 
     Case 4:
             If intpage = jmlpage Then
-              LblErrMsg.Caption = DisplayMsg(4021) '"This is the last page !"
+              lblErrMsg.Caption = DisplayMsg(4021) '"This is the last page !"
             ElseIf intpage < jmlpage Then
               intpage = jmlpage
-              LblErrMsg.Caption = ""
+              lblErrMsg.Caption = ""
             End If
 
             On Error Resume Next
@@ -4675,7 +4777,7 @@ Private Sub CtrlMenu1_ErrMessage(ErrMsg As String)
 If ErrMsg = "" Then
     Unload Me
 Else
-    LblErrMsg.Caption = ErrMsg
+    lblErrMsg.Caption = ErrMsg
 End If
 End Sub
 
